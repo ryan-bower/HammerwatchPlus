@@ -1,9 +1,41 @@
 # ImpactTips tooltip verification
 
-Updated 2026-11-30. Vanilla and HammerwatchPlus only, pinned game build **25932569**.
+Updated 2026-12-06. Vanilla and HammerwatchPlus only, pinned game build **25932569**.
 This is a scoped test record, not universal tooltip or combat sign-off.
 
-## Latest: additional surfaces and fetch-context repair
+## Latest (2026-12-06): remaining drafted surfaces
+
+Source `0cea3a2d` (branch `feature/item-impact-tooltips`, merged with main at
+`5aa331ef`), build 25932569, Linux lab, solo, forced setup. Every run below is PASS
+with a final, non-partial result, clean teardown, no errors and unchanged user
+config, saves, install and focus. Every screenshot was viewed.
+
+| 2026-12-06 run | Scope |
+| --- | --- |
+| `132742-impacttips-trainer-context-lab` | Trainer rows: Fireball rank 1 owned, 2 buyable, 3 unavailable, 5 buyable and 5 owned (after `skillup`); Magic Missiles 1 owned and 2 buyable. Capture checks pass for all seven. |
+| `132820-impacttips-stash-context-lab` | Stored cap with nothing matching to compare (empty match comparison fallback), stored/equipped/inventory wand hovers, real stored-wand comparison, and a hover on the second stash tab. |
+| `132333-impacttips-hud-sweep-lab` | Real HUD overlay hovers for Fireball, Magic Missiles, the main-hand Fire Bolt and the off-hand Glyph of Fire, wizard only. |
+| `132406-impacttips-secondary-skill-lab` | Ranger with a Short Bow: equipped paired skills (Quick Shot, Arrow Volley) and the real equipped-item hover. The HUD secondary popup and combat are not tested. |
+| `132504-impacttips-hit-damage-lab` | Regression: live Fireball, HUD popup, town and mission inspection. |
+| `132548-mod-all-lab` | impacttips compiles and loads with every packaged module. |
+
+Retained failures from this round: `123909` and `131701` (HUD sweep).
+`123909`: `impacthud` was an unknown command; the helper's `Init()` was never
+called (nor `impactsecondary`'s). `131701`: three hovers passed, and the off-hand one
+timed out because the oracle text was captured while the freshly equipped tome had
+0.09s of cooldown left, while the live popup read 0s. `132225` reproduced it with
+both texts logged. The oracle now reads the text each frame; no assertion was
+relaxed. Earlier runs `123722` (trainer) and `123835`/`132046` (stash) passed on
+earlier harness source and are superseded by the reruns above. A stash screenshot
+first looked like a clipped cap tooltip; a layout dump and pixel measurement showed
+the text 8 px inside the border (screenshot downscaling), so no defect.
+
+Gaps observed: the Fire Tome's Glyph of Fire reports "No supported direct hit
+calculation". Still untested: other classes' HUD builds, offscreen inventory,
+locales, resolutions, controller input, all affix combinations and full-cast or
+combat accuracy.
+
+## 2026-11-30: additional surfaces and fetch-context repair
 
 Source `12269a4e6774e027ec964e0f6c8b5bb1705e60122e214d1a80a2e845bdccd006`,
 2,283 files, build25932569 remained frozen across eight serial native PASS runs.

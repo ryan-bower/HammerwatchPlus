@@ -1,5 +1,26 @@
 # Status
 
+**Current impacttips checkpoint (2026-12-06, `feature/item-impact-tooltips`, unreleased).**
+The 11-30 work is committed (checkpoint `4d9f11f2`) and merged with main (`5aa331ef`,
+116 commits; only `docs/RE_NOTES.md` conflicted). Main's workshop and mod-all checks
+needed impacttips registered (`e2fcafc2`: description, attack-power symbol, 22 QoL
+helpers, mod-all entry). The four drafted 11-30 coverage items ran in the game for the
+first time; two failed on harness bugs, fixed in `0cea3a2d`: the HUD and secondary-skill
+helpers were never registered, and the HUD oracle compared with text captured before a
+freshly equipped tome's cooldown (0.09s) ran out. On `0cea3a2d`, build 25932569, lab,
+solo, forced setup, every run PASS, final, clean teardown, user guards unchanged, every
+screenshot viewed: trainer `20261206-132742` (Fireball ranks 1/2 owned and buyable, 3
+unavailable, 5 buyable and owned; Magic Missiles 1/2), stash `20261206-132820` (an empty
+match comparison fallback, a second stash tab, stored/equipped/inventory hovers),
+`impacttips-hud-sweep` `20261206-132333` (Fireball, Magic Missiles, main- and off-hand
+HUD popups), `impacttips-secondary-skill` `20261206-132406` (Ranger Short Bow with
+Quick Shot and Arrow Volley), `impacttips-hit-damage` `20261206-132504`, and `mod-all`
+`20261206-132548` with impacttips in the full stack. Host suite: the 7 failures main also
+has on this Linux host (Windows-backend and host-contract tests), no new ones. Not
+covered: other classes' HUD builds, offscreen inventory, locales, resolutions,
+controller input, full-cast/combat accuracy. The Fire Tome's Glyph of Fire attack reports
+no supported hit calculation. Exact runs and retained failures: docs/qa/IMPACTTIPS_TOOLTIPS.md.
+
 2026-11-30, further tooltip verification (still incomplete/unreleased). Fixed a
 real read-only violation: shared native-description formatting left another
 skill's fetch context installed. Snapshot/restore preserves incoming handles;

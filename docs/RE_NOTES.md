@@ -1,5 +1,18 @@
 # RE notes: Heroes of Hammerwatch II
 
+## 2026-12-06: item tooltip block layout and live HUD text
+
+- An item tooltip's frame is drawn per block (`GUI/Tooltip.as` `ToolTip.Draw`), and its
+  height is the sum of block heights; the bottom border overlaps the last block, which
+  is why native sets `m_heightAdd = 4` on it. `HWP::ItemInsights::TryAppend` keeps that
+  bookkeeping: the stash cap and wand tooltips measured exactly the sum of their blocks
+  (cap 140x130, 7 blocks; wand 140x272, 9 blocks).
+- GameLab screenshots are downscaled from the game window (130 units drew as 108 px),
+  so small text can look clipped when it isn't. Measure rows before calling it a bug.
+- The impacttips HUD popup rebuilds every 250 ms, so live fields (cooldown remaining)
+  differ from text captured earlier. Oracles must read the text at the same time.
+- A freshly equipped offhand tome starts with a short cooldown (0.09 s observed).
+
 ## 2026-11-30: shared description context repair and new surface acceptance
 
 Trainer225623 exposed changed fetch handle0 on the first owned Fireball and
