@@ -20,6 +20,35 @@ if sys.platform == "linux":
 
 @unittest.skipUnless(sys.platform == "linux", "Linux host backend")
 class LinuxHostTests(unittest.TestCase):
+    def test_proton_home_paths_use_private_volume_drive(self):
+        with mock.patch.dict(os.environ, {"HWP_PROTON": "1"}):
+            self.assertEqual(linux.windows_path("/home"), "H:\\")
+            self.assertEqual(linux.windows_path("/home/.hidden/file"), "H:\\.hidden\\file")
+            self.assertEqual(linux.windows_path("/home/user/game"), "H:\\user\\game")
+            self.assertEqual(linux.windows_path("/home-other/game"), "Z:\\home-other\\game")
+        with mock.patch.dict(os.environ, {"HWP_PROTON": "0"}):
+            self.assertEqual(linux.windows_path("/home/user/game"), "Z:\\home\\user\\game")
+
+    def test_private_home_mapping_is_idempotent_and_never_replaces_conflicts(self):
+        with tempfile.TemporaryDirectory() as temp, \
+                mock.patch.object(linux, "PREFIX", Path(temp)), \
+                mock.patch.dict(os.environ, {"HWP_PROTON": "1"}):
+            mapping = Path(temp) / "dosdevices/h:"
+            linux.ensure_home_drive()
+            linux.ensure_home_drive()
+            self.assertEqual(os.readlink(mapping), "/home")
+            mapping.unlink()
+            for conflict in ("/missing", "/other-home"):
+                mapping.symlink_to(conflict)
+                with self.assertRaisesRegex(RuntimeError, "mapping conflicts"):
+                    linux.ensure_home_drive()
+                self.assertEqual(os.readlink(mapping), conflict)
+                mapping.unlink()
+            mapping.write_text("not a mapping")
+            with self.assertRaisesRegex(RuntimeError, "mapping conflicts"):
+                linux.ensure_home_drive()
+            self.assertEqual(mapping.read_text(), "not a mapping")
+
     def test_windows_bridge_preserves_exit_code_and_output(self):
         from gamelab import wine_entry
         def exit_with_output(argv):
@@ -243,12 +272,20 @@ class LinuxHostTests(unittest.TestCase):
             self.assertEqual(linux.main(["doctor"]), 4)
             display.assert_not_called()
 
+    def test_bridge_timeouts(self):
+        for args, expected in ((["doctor"], 900), (["doctor", "--smoke"], 900),
+                               (["doctor", "--fix"], None), (["reset"], 180),
+                               (["list"], 180), (["run", "scenario"], None),
+                               (["suite", "folder"], None)):
+            with self.subTest(args=args):
+                self.assertEqual(linux.bridge_timeout(args), expected)
+
     def test_timeout_kills_only_private_wineserver(self):
         runtime = {"wine": "wine", "wineserver": "matching-wineserver",
                    "Xvfb": "Xvfb", "python": "/windows/python.exe"}
         private_env = {"DISPLAY": ":123", "WINEPREFIX": str(linux.PREFIX)}
         proc = mock.Mock()
-        proc.wait.side_effect = subprocess.TimeoutExpired("wine", 180)
+        proc.wait.side_effect = subprocess.TimeoutExpired("wine", 900)
         with tempfile.TemporaryDirectory() as temp, \
                 mock.patch.object(linux, "STATE", Path(temp)), \
                 mock.patch.object(linux, "prerequisites", return_value=(runtime, [])), \
@@ -260,6 +297,7 @@ class LinuxHostTests(unittest.TestCase):
                 mock.patch.object(linux.subprocess, "run") as cleanup, \
                 contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(linux.main(["doctor"]), 2)
+            proc.wait.assert_called_once_with(timeout=900)
             stop.assert_called_once_with(proc)
             cleanup.assert_called_once_with(["matching-wineserver", "-k"], env=private_env,
                                             timeout=15, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

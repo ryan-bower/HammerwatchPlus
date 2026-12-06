@@ -1,0 +1,22 @@
+{
+  "name": "impacttips-secondary-skill",
+  "about": "Controlled native common shortbow equip, live paired-skill identity and actual equipped-item hover. HUD secondary popup and combat are not tested.",
+  "fixture": "town-ranger",
+  "mods": ["gamelab-impacttips"],
+  "timeout": 180,
+  "steps": [
+    {"do": "console", "line": "hwp impactsecondaryaudit", "expect": "impactsecondaryaudit complete"},
+    {"do": "gl", "verb": "equip", "args": ["twohanded_shortbow_01", "common", 1], "expect": {"ok": true}},
+    {"do": "console", "line": "hwp impactsecondary equipped", "expect": "impactsecondary equipped PASS"},
+    {"do": "gl", "verb": "menu", "args": ["character", "equipment-inventory"], "expect": {"ok": true, "tab": "PlayerMenuCharacterTab"}},
+    {"do": "mark", "name": "paired-hover"},
+    {"do": "console", "line": "hwp impactui prepare equipped", "expect": "impactui READY equipped"},
+    {"do": "log_capture", "pattern": "impactui READY equipped x=(?P<x>[0-9]+) y=(?P<y>[0-9]+)", "save_as": "equipped"},
+    {"do": "gl", "verb": "pointer", "args": ["{$equipped.match.x}", "{$equipped.match.y}", "move"], "expect": {"ok": true, "posKept": true}},
+    {"do": "log_has", "pattern": "\\[impactui\\] hover PASS kind=equipped slot=mainhand item=twohanded_shortbow_01", "since": "paired-hover", "timeout": 10},
+    {"do": "console", "line": "hwp impactsecondary tooltip", "expect": "impactsecondary tooltip PASS"},
+    {"do": "shot", "name": "paired-equipped-hover", "settle": false},
+    {"do": "log_lacks", "pattern": "\\[impactui(?::stage)?\\] (?:FAIL|TIMEOUT)", "since": "paired-hover"},
+    {"do": "log_clean"}
+  ]
+}

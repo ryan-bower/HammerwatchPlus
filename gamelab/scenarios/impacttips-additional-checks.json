@@ -1,0 +1,13 @@
+{
+  "name": "impacttips-additional-checks",
+  "about": "Read-only loaded Meteor and Blink definitions at ranks 1 and 2 on the normal wizard stack. Synthetic ApplyBuff reader contract uses real fixed tick resources, not Flamewalker aura coverage. No casts, buff applications or combat callbacks.",
+  "fixture": "town-wizard-impacttips",
+  "mods": ["hwplib", "hwplib-luck", "hwplib-classui", "abyss", "architect", "bufftips", "campaign", "chatlinks", "classes", "colors", "deathrecap", "droptrade", "farming", "firearms", "fishing", "gambler", "groupcombo", "keys", "laststats", "legacy", "maps", "mercenary", "objectives", "pets", "puzzles", "specs", "stash", "strongbox", "tavern", "trinkets", "waygates", "roulette", "autoaim", "summons", "valuables", "wavemode", "weapons", "weaponswap", "goldworth", "mmhmm", "orbwarn", "mapicons", "petrooms", "affixes", "attrclick", "partyexit", "salvage", "freeskills", "impacttips", "gamelab-impacttips"],
+  "timeout": 180,
+  "steps": [
+    {"do": "log_has", "pattern": "\\[HWP:impacttips\\] ready", "timeout": 20},
+    {"do": "gl", "verb": "state", "expect": {"phase": "town", "player.class": "wizard", "player.dead": false}},
+    {"do": "console", "line": "hwp impactadditional", "expect": "impactadditional PASS"},
+    {"do": "log_clean"}
+  ]
+}

@@ -86,6 +86,7 @@ abstract class ItemWidgetBase : AInteractableWidget
 
 	bool m_mirroredIcon;
 	bool m_itemActive;
+	int m_insightRefresh;
 
 	ItemWidgetBase()
 	{
@@ -229,9 +230,24 @@ abstract class ItemWidgetBase : AInteractableWidget
 			else
 			{
 				auto tt = Item::BuildItemTooltip(m_item, GetPrice(), GetStackCount(), m_itemActive);
-				gm.m_windowManager.SetTooltip(tt, true);
+				gm.m_windowManager.SetTooltip(HWP::ItemInsights::Decorate(tt, m_item), true);
 			}
 		}
+	}
+
+	void Update(int dt) override
+	{
+		AInteractableWidget::Update(dt);
+		m_insightRefresh -= dt;
+		if (!m_hovering || m_item is null || m_insightRefresh > 0
+			|| HWP::ItemInsights::g_provider is null || !HWP::ItemInsights::g_provider.Enabled())
+			return;
+		m_insightRefresh = 250;
+		auto gm = cast<BaseGameMode>(g_gameMode);
+		if (gm !is null && gm.m_windowManager.m_tooltip !is null
+			&& gm.m_windowManager.m_tooltip is HWP::ItemInsights::g_latest
+			&& cast<CompareItemTooltip>(gm.m_windowManager.m_tooltip) is null)
+			ShowTooltip();
 	}
 
 	int GetStackCount()

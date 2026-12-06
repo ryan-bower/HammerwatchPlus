@@ -1,0 +1,16 @@
+{
+  "name": "town-sorcerer-impacttips",
+  "about": "Fresh base Sorcerer with Elemental Orb for hit preview checks; subclass is forced in the scenario.",
+  "slot": 0,
+  "binary_edits": {"enable_mods": ["gamelab-probe", "gamelab-hands", "gamelab-pilot"]},
+  "character": {"class": "sorcerer", "name": "OrbPreview"},
+  "setup": [
+    {"verb": "townflag", "args": ["unlocked_class_sorcerer", "on"], "expect": {"ok": true, "value": true}},
+    {"verb": "points", "args": ["skill", 10], "expect": {"ok": true}},
+    {"verb": "skill", "args": ["elemental_orb", 1], "expect": {"ok": true}}
+  ],
+  "readback": {"phase": "town", "player.class": "sorcerer", "player.name": "OrbPreview", "player.dead": false},
+  "readback_probes": [
+    {"verb": "townflag", "args": ["unlocked_class_sorcerer"], "expect": {"ok": true, "value": true}}
+  ]
+}

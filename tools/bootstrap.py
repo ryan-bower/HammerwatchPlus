@@ -57,6 +57,14 @@ COMMUNITY_TREES = ["docs/community/discord"]
 NOT_HASHED = {"_hwr_manifest.json", "hwr2_capture.dll", "hwr2_capture.build.json"}   # recorded by input instead (see above)
 SHIM_SRC = gamepaths.TOOLS / "capture_shim" / "hwr2_capture.c"
 SHIM_DLL = gamepaths.TOOLS_BIN / "hwr2_capture.dll"
+TRACE = os.environ.get("HWP_DOCTOR_TRACE") == "1"
+TRACE_START = time.monotonic()
+
+
+def trace(message: str) -> None:
+    if TRACE:
+        print(f"[doctor trace bootstrap +{time.monotonic() - TRACE_START:.3f}s] {message}",
+              file=sys.stderr, flush=True)
 
 
 def step(msg: str) -> None:
@@ -158,6 +166,7 @@ def _manifest_shape(value: dict) -> dict:
 def tree_hash(root: Path) -> dict:
     """{subdir: {files, bytes, sha256}} for the top-level entries of root ('.' = loose files)."""
     groups: dict[str, list[tuple[str, str, int]]] = {}
+    count = 0
     for f in _files(root):
         if not f.is_file() or f.name in NOT_HASHED:
             continue
@@ -165,6 +174,10 @@ def tree_hash(root: Path) -> dict:
         top = rel.split("/", 1)[0] if "/" in rel else "."
         data = f.read_bytes()
         groups.setdefault(top, []).append((rel, hashlib.sha256(data).hexdigest(), len(data)))
+        if TRACE:
+            count += 1
+            if count % 1000 == 0:
+                trace(f"tree {root}: {count} files; latest {rel}")
     out = {}
     for top, items in sorted(groups.items()):
         h = hashlib.sha256("".join(f"{p}\0{s}\n" for p, s, _ in items).encode()).hexdigest()
@@ -357,19 +370,23 @@ def verify() -> int:
         tiers = _manifest_shape(json.loads(manifest.read_text(encoding="utf-8")))
         for tier, trees in tiers.items():
             for tree, groups in trees.items():
+                trace(f"tree {tree}: begin")
                 root = _checked(REPO / tree)
                 present = root.is_dir() and any(root.iterdir())
                 if tier != "required" or tree in OPTIONAL_REQUIRED:
                     have_optional[tree] = present
                     if not present:
+                        trace(f"tree {tree}: absent, skipped")
                         continue
                 elif not present:
                     bad.append(f"{tree}: missing")
+                    trace(f"tree {tree}: missing")
                     continue
                 got = tree_hash(root)
                 for group in sorted(set(groups) | set(got)):
                     if groups.get(group) != got.get(group):
                         bad.append(f"{tree}/{group}: recorded hash/count differs from current generated data")
+                trace(f"tree {tree}: end")
     except (OSError, ValueError) as error:
         bad.append(f"generated manifest: {error}")
     bad.extend(_shim_problems())
@@ -433,6 +450,13 @@ def main(argv=None) -> int:
     ap.add_argument("--record", action="store_true")
     a = ap.parse_args(argv)
     if a.verify:
+        if TRACE:
+            import faulthandler
+            faulthandler.dump_traceback_later(60, repeat=True, file=sys.stderr)
+            try:
+                return verify()
+            finally:
+                faulthandler.cancel_dump_traceback_later()
         return verify()
     if a.record:
         return record()

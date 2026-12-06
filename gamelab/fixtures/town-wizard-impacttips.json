@@ -1,0 +1,12 @@
+{
+  "name": "town-wizard-impacttips",
+  "about": "Fresh wizard with rank-one Fireball for calculated-hit tooltip checks; no real player save is used.",
+  "slot": 0,
+  "binary_edits": {"enable_mods": ["gamelab-probe", "gamelab-hands", "gamelab-pilot"]},
+  "character": {"class": "wizard", "name": "HitPreview"},
+  "setup": [
+    {"verb": "points", "args": ["skill", 10], "expect": {"ok": true}},
+    {"verb": "skill", "args": ["fireball", 1], "expect": {"ok": true}}
+  ],
+  "readback": {"phase": "town", "player.class": "wizard", "player.name": "HitPreview", "player.dead": false}
+}

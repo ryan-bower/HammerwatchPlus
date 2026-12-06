@@ -397,6 +397,40 @@ namespace GameLab
 		@g_ptr = j;
 	}
 
+	uint g_menuContinueDiagnostics = 0;
+
+	void MenuContinueDiagnostic(const string &in stage)
+	{
+		auto gm = cast<BaseGameMode>(g_gameMode);
+		AWindowObject@ top = null;
+		WindowMainMenu@ menu = null;
+		int count = -1;
+		if (gm !is null && gm.m_windowManager !is null)
+		{
+			count = int(gm.m_windowManager.m_objects.length());
+			@top = gm.m_windowManager.GetCurrentWindow();
+			for (int i = count - 1; i >= 0 && menu is null; i--)
+				@menu = cast<WindowMainMenu>(gm.m_windowManager.m_objects[i]);
+		}
+		Json j;
+		j.Str("ev", "menu_continue_diag").Str("stage", stage)
+			.Str("game_mode", g_gameMode is null ? "<unavailable>" : Reflect::GetTypeName(g_gameMode))
+			.Str("top_window", top is null ? "<unavailable>" : Reflect::GetTypeName(top))
+			.Int("window_count", count).Int("save_slot", GetVarInt("g_save_slot"))
+			.Bool("save_slot_cloud", GetVarBool("g_save_slot_cloud"));
+		if (menu is null)
+			j.Str("menu_state", "<unavailable>");
+		else
+			j.Int("menu_state", int(menu.m_menuState));
+		if (j.Close().length() <= 507)
+			Emit(j);
+		else
+		{
+			Json overflow;
+			Emit(overflow.Str("ev", "menu_continue_diag").Str("stage", stage).Str("error", "line too long"));
+		}
+	}
+
 	// menu-continue: input. What the main menu's Continue / Singleplayer button does
 	// (GUI/WindowMainMenu.as:120-123: OnFunc "continue" in MenuState::MainMenu calls the native
 	// ContinueGame()). The runner's fallback when its Enter on the main menu is not taken:
@@ -410,7 +444,15 @@ namespace GameLab
 			Fail(id, "not on the main menu (a player record exists)");
 			return;
 		}
+		bool diagnose = g_menuContinueDiagnostics < 30;
+		if (diagnose)
+		{
+			g_menuContinueDiagnostics++;
+			MenuContinueDiagnostic("before");
+		}
 		ContinueGame();
+		if (diagnose)
+			MenuContinueDiagnostic("after");
 		Emit(Reply(id, true).Str("did", "ContinueGame"));
 	}
 

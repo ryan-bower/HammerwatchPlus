@@ -14,7 +14,7 @@ import sys
 import tempfile
 import types
 import unittest
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from unittest.mock import patch
 
 TARGET = Path(__file__).resolve().parents[1] / "tools" / "saves.py"
@@ -73,6 +73,75 @@ class FakeSaves:
 
 
 class SaveMetadataTests(unittest.TestCase):
+    def test_only_verified_fixed_drive_anchors_can_be_namespace_mounts(self):
+        with FakeSaves() as fixture:
+            directory = types.SimpleNamespace(st_mode=stat.S_IFDIR, st_file_attributes=0x410,
+                                              st_reparse_tag=0xA0000003)
+            with patch.object(fixture.saves, "_volume_root_identity", return_value="verified-volume") as identity:
+                self.assertTrue(fixture.saves._verified_volume_anchor(PureWindowsPath("Z:\\"), directory))
+                identity.assert_called_once_with("Z:\\")
+            for path in (PureWindowsPath("Z:\\save-dir"), PureWindowsPath("\\\\server\\share\\"), Path("/")):
+                with self.subTest(path=str(path)), patch.object(fixture.saves, "_volume_root_identity") as identity:
+                    self.assertFalse(fixture.saves._verified_volume_anchor(path, directory))
+                    identity.assert_not_called()
+            with patch.object(fixture.saves, "_volume_root_identity", return_value=None):
+                self.assertFalse(fixture.saves._verified_volume_anchor(PureWindowsPath("Z:\\"), directory))
+            symlink = types.SimpleNamespace(st_mode=stat.S_IFLNK, st_file_attributes=0x410,
+                                            st_reparse_tag=0xA0000003)
+            self.assertFalse(fixture.saves._verified_volume_anchor(PureWindowsPath("Z:\\"), symlink))
+
+    def test_directory_mount_below_volume_still_refuses_without_writes(self):
+        with FakeSaves() as fixture:
+            original = Path.lstat
+            target = fixture.ref / "cloud"
+
+            def mount(path, *args, **kwargs):
+                if path == target:
+                    return types.SimpleNamespace(st_mode=stat.S_IFDIR, st_file_attributes=0x410,
+                                                 st_reparse_tag=0xA0000003)
+                return original(path, *args, **kwargs)
+
+            with patch.object(Path, "lstat", mount), patch.object(fixture.saves, "_volume_root_identity") as identity:
+                self.unchanged(fixture, lambda: fixture.saves.intact(fixture.ref), lambda result: bool(result))
+                identity.assert_not_called()
+
+    def test_volume_identity_requires_fixed_drive_guid_and_reverse_mount_mapping(self):
+        import ctypes
+
+        class Function:
+            def __init__(self, fn):
+                self.fn = fn
+
+            def __call__(self, *args):
+                return self.fn(*args)
+
+        volume = "\\\\?\\Volume{12345678-1234-1234-1234-123456789abc}\\"
+        for drive, guid, mounts, name_ok, paths_ok, expected in (
+            (3, volume, ["Z:\\"], True, True, volume),
+            (4, volume, ["Z:\\"], True, True, None),
+            (3, "not-a-volume", ["Z:\\"], True, True, None),
+            (3, volume, ["C:\\"], True, True, None),
+            (3, volume, ["Z:\\"], False, True, None),
+            (3, volume, ["Z:\\"], True, False, None),
+        ):
+            with self.subTest(drive=drive, guid=guid, mounts=mounts, name_ok=name_ok, paths_ok=paths_ok), FakeSaves() as fixture:
+                def name(root, buffer, size):
+                    buffer.value = guid
+                    return name_ok
+
+                def paths(name, buffer, size, needed):
+                    payload = "\0".join(mounts) + "\0\0"
+                    buffer[:len(payload)] = payload
+                    needed._obj.value = len(payload)
+                    return paths_ok
+
+                kernel = types.SimpleNamespace(GetDriveTypeW=Function(lambda root: drive),
+                                               GetVolumeNameForVolumeMountPointW=Function(name),
+                                               GetVolumePathNamesForVolumeNameW=Function(paths))
+                fixture.saves.sys = types.SimpleNamespace(platform="win32")
+                with patch.object(ctypes, "WinDLL", return_value=kernel, create=True):
+                    self.assertEqual(fixture.saves._volume_root_identity("Z:\\"), expected)
+
     def unchanged(self, fixture, action, expect):
         before = fixture.state()
         error = None
@@ -208,6 +277,22 @@ class SaveMetadataTests(unittest.TestCase):
 
             with patch.object(Path, "lstat", reparse):
                 self.unchanged(fixture, lambda: fixture.saves.intact(fixture.ref), lambda result: bool(result))
+
+    def test_reparse_diagnostic_names_rejected_ancestor_without_allowing_it(self):
+        with FakeSaves() as fixture:
+            target = fixture.ref / "cloud"
+            original = Path.lstat
+
+            def reparse(path, *args, **kwargs):
+                if path == target:
+                    return types.SimpleNamespace(st_mode=stat.S_IFDIR, st_file_attributes=0x400)
+                return original(path, *args, **kwargs)
+
+            with patch.object(Path, "lstat", reparse):
+                result = fixture.saves.intact(fixture.ref)
+                self.assertTrue(result)
+                self.assertIn(str(target), result[0])
+                self.assertIn("reparse/symlink save paths are not accepted", result[0])
 
     def test_reparse_backup_ancestor_is_refused_from_stat_contract(self):
         with FakeSaves() as fixture:

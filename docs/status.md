@@ -1,5 +1,181 @@
 # Status
 
+2026-11-30, further tooltip verification (still incomplete/unreleased). Fixed a
+real read-only violation: shared native-description formatting left another
+skill's fetch context installed. Snapshot/restore preserves incoming handles;
+four actual trainer row cases now pass without relaxed state checks. Added native
+stash storage/player-side hovers and real comparison, verified weapon-menu's
+native no-popup/hover-driven panels, and passed SpiritWolves' five-rank per-hit
+oracle. Frozen12269a4e…/2,283files/build25932569: eight serial native runs pass
+final/clean/no drift, all23screenshots inspected; selected host232PASS/seven
+subtests. Item1016/823comparison and skill1107/3491context regressions pass again.
+No deployment. More classes/ranks/HUD skills, secondary item-skill states, stash
+fallbacks/offscreen cases and full-cast accuracy remain. Exact runs and retained
+failures: docs/qa/IMPACTTIPS_TOOLTIPS.md. This is not completion of every tooltip.
+
+2026-11-30, native tooltip acceptance (unreleased). On frozen source4333342e…/
+2,277files/build25932569, five serial GameLab runs passed final/clean/no drift:
+item223029 (1,016tooltips/823comparisons, all242bases/812applicablequalityvariants),
+UI223138 (sevenequippedslots/threeinventoryhovers/threeactualcomparisons),
+skill223243 (1,107nativecontexts/3,491projected-provider contexts), family223337
+(35ranks/sevenfamilies), trainer223430 (rank-twoFireball). All screenshots inspected,
+user guards unchanged. Extra-affix validation accepted126authoredHWPshapes without
+changing production validity. Not all-tooltip or combat sign-off: stash, more
+trainer rows, weapon menus, SpiritWolves oracle and broader states remain. No
+deployment. Full evidence and limits: docs/qa/IMPACTTIPS_TOOLTIPS.md.
+
+2026-11-30, tooltip QA continuation (unreleased). Added a separate strict validator
+for authored HWP extra-affix shapes in the item test harness; vanilla IsValid and
+production affix behavior are unchanged. Per-item evidence records retain native
+validity, HWP shape validity and tier counts. Expanded the pending real-hover
+scenario to seven equipment slots, three visible inventory items and three real
+comparisons. Final selected host suite:215PASS/seven subtests; generated, module,
+override and diff checks passed. Runtime source4333342e…/2,277files.
+Native acceptance is pending: GameLab doctor reports Steam is not running; other
+reported prerequisites and pinned build25932569 passed. No new native result or
+deployment. Expanded real-hover native coverage is still pending. Historical November
+19 results and their coverage limits remain in docs/qa/IMPACTTIPS_TOOLTIPS.md.
+
+2026-11-19, leap and Meteor continuation (unreleased). Added native leap landing
+forecasts, bounded actor-only filtering, and burning Meteor's explosion component
+with its additional burning area excluded. Main reviewed delegated code and native
+sources. Current source3cca13f5…/2,269files on build25932569: native additional160850,
+tooltip160955, family161032, inventory161123, trainer161250 and Sorcerer161340 all
+PASS final/clean/no drift. Initial160629 failed a synthetic check's incorrect bind
+context; retained and repaired without changing expected damage or production math.
+Final host183PASS/seven subtests; generated/module/override/diff checks green.
+Inventory now491 numeric rank contexts across38IDs;111unknown contexts remain.
+These are partial per-application previews, not full casts or gameplay guarantees.
+Only Shadow Strike has the new five-rank native oracle; eight other newly numeric
+IDs still need individual acceptance. Control setup remains blocked. No deployment.
+
+2026-11-19, second implementation round (not release-ready). Added base Meteor,
+Blink requested-rank and Recoil Roll parent projections, a narrow fresh-buff tick
+reader, and native per-channel fractional-intensity handling. Main reviewed the
+delegated code and independently ran173 host tests/seven subtests plus native
+acceptance. Source949c70dc…/2,269files, build25932569 stayed frozen throughout.
+Native additional124602, tooltip124755, trainer124827, inventory125231, prior
+family125347 and Sorcerer HUD/inspector125453 all pass final/clean/no drift.
+Fresh-buff synthetic reader tests do not establish real aura or refresh coverage.
+Numeric availability rose26to29 distinct IDs; unknown rank contexts177to156.
+All reported numeric contexts remain partial, not full-cast/gameplay guarantees.
+Control124910 still failed before its assertions during paladin fixture startup;
+bounded diagnostics retained, no source workaround or cache edits. Installed pack
+unchanged. Stacks/procs/summons/custom actions and broader verification remain.
+
+2026-11-19, continued universal-preview work (not release-ready). Reviewed known
+trap owner forwarding, Celestial Orb applications, parent-modifier classification
+and HWP sniper timelines. Tightened trap traversal limits and added native
+acceptance helpers for unowned rank forecasts and equipped item-skill routing.
+Main review corrected a helper namespace mismatch and removed synthetic actor
+construction from the tests. Selected host suite: 137 tests and seven subtests
+pass; bootstrap separately: 24 tests and 23 subtests pass. Generated verb/config
+checks are current. Follow-up host suite is 141 tests/seven subtests. Readiness is
+green, and native `impacttips-universal-contexts 20261119-085449` passes on build
+25932569, source `10bd3867…`: 24 outer/18 inner assertions, final/clean/no drift.
+Equipped item-skill routing, Fireball rank/HUD, weapon and comparison checks pass;
+end screenshot inspected. An earlier native attempt `085236` failed compilation
+in the family test helper's primitive inout parameter; fixed and retained.
+Native family case `20261119-090448` now passes on source `12b83c2c…`, with
+independent trap/orb/sniper rank-one/rank-two expectations and preserved state.
+This tests definition forecasts with wizard stats, not actual other-class casts.
+Retained family failures exposed test setup/expected-formula defects, corrected
+against native loader/record code. Trainer `090722` still fails: selected skill
+is correct, but hover/tooltip are lost before assertion. Full-stack coverage
+validation remains pending on current source.
+Trainer `20261119-091022` now passes its real-hover observer on source `e94d95c3…`;
+the later screenshot does not capture that transient tooltip and is not visual
+acceptance. Full-stack export `091213` passes: 3,887 entries, 3,491 rank contexts,
+420 numeric contexts across 26 distinct IDs, with 177 unknown contexts remaining.
+All forecasts remain qualified/partial, not complete casts or gameplay oracles.
+Control regression `091513` failed at startup before its assertions (`no SDL_app
+window`), with clean teardown and unchanged user data. Diagnosis pending; no
+current control/regression sign-off. Diagnostic `091926`, using the existing
+direct-menu measurement mode, avoided Quit but still never reached town; final,
+clean, no drift. No repeated retries or cache changes. Latest host suite:
+143 tests/seven subtests.
+Installed pack unchanged; universal coverage remains incomplete.
+
+2026-11-14, universal damage previews resumed (not release-ready). Added beam,
+chain-link and penetration adapters, projected-rank context, central item and
+comparison routing with duplicate protection, and structured coverage reporting.
+Reviewed merge-fragment and disabled-periodic-effect safety; host checks pass
+(126 tests, seven subtests, generated verb/config checks). No universal native
+gameplay pass is claimed. Traced doctor completed its checks in about
+159 seconds with bridge exit 2 solely because Steam was not running; evidence:
+`gamelab/results/20261114-131038-impacttips-doctor-traced/`. Its prior 180-second
+bridge deadline is now 900 seconds, still bounded and without skipped checks.
+After the user started Steam, doctor is green and native compile/UI/control
+case `impacttips-native-checks 20261114-132331` passed (26 outer/20 inner
+assertions, final/clean/no drift, screenshots inspected). Earlier `132020`
+failed in the new trainer helper's mixed-handle ternaries; fixed and retained.
+Loaded coverage and broader tooltip acceptance are still pending.
+The installed Sorcerer-fix pack is unchanged; universal coverage is not complete.
+
+2026-11-13, Sorcerer follow-up: Elemental Orb and Frost Nova previews fixed.
+The reader now handles Nova projectiles and the exact neutral `enemy-dmg=1`
+effect-list entry, without accepting conditional/intensity overrides. Native town
+hover and inspector checks pass for both skills, plus Orb rank two, safety and
+fetch/counter preservation (`impacttips-sorcerer-hit-damage 20261113-205021`).
+Fireball and native UI regressions pass (`205208`, `205414`); 135 focused host
+tests pass. Broader all-mod smoke `205712` failed at menu startup and is not a
+pass. Replaced the local pack at 21:00, SHA-256 `681e8c02…`, with previous binary
+backed up under `saves-backup/local-mod-install/20261113-210031/`. Profiles,
+saves/settings and launch state unchanged. Restart required; no post-install
+play test. [Evidence and limitations](../anti-slop/audit-003-2026-11-13.md).
+
+2026-11-13, calculated skill hit damage added to the existing popup and inspector,
+including in town. It uses live target-independent, non-critical damage terms;
+projectile contact/explosion/tick applications remain separate and qualified as
+before defenses, excluding conditional bonuses/procs/extra hits. Unsupported
+packets get an explicit unavailable/partial state. Four native cases pass on
+build 25932569: hit damage `130157`, inspector `130242`, native checks `130323`,
+49-module compile/load `130501` (2026-11-13). HUD and inspector screenshots read;
+126 focused host tests pass. [Audit/evidence](../anti-slop/audit-002-2026-11-13.md).
+Deployed locally 2026-11-13 13:16: installed SHA-256 `4e6aebeb…`, 11,776,633
+bytes, same as `dist/HammerwatchPlus-All.bin`; previous binary backed up under
+`saves-backup/local-mod-install/20261113-131512/`. Profiles, saves, config and
+launch state unchanged. Restart the game to load it; no post-install play test yet.
+
+2026-11-13, item-impact local native checks pass on build 25932569:
+`impacttips-native-checks 20261113-122401` and
+`impacttips-inspector-smoke 20261113-122441`. Final host checks: 116 passed,
+verb/config and native-dump override checks passed. Fixed one native compile error
+(generic widget visibility property). Inspected skill/item/Plus-entry/paged
+stress and seeded mission-counter screenshots. Checked clean teardown, no drift,
+final results and unchanged user data. Counter evidence is forced-state, not
+combat DPS; Plus action uses handler dispatch, not physical controller-only entry.
+Full-stack/gameplay/viewport-matrix acceptance remains open. No deployment.
+The [audit follow-up](../anti-slop/follow-up-001-2026-11-12.md) retains failed
+attempts, exact source epoch and control-by-control evidence.
+
+2026-11-12, native-test setup resumed: doctor is now green. The private Proton
+home-drive mapping and fixed-volume identity validation restored save admission.
+Doctor created/re-hashed backup `2026-11-12T19-53-02`, completed generated assets,
+and passed `null-payload 20261112-200316` on build 25932569 with clean teardown,
+no build drift and final non-partial results. The impacttips compile/load case
+is next; this setup result does not verify its UI. Earlier blocked entries below
+are historical. Host regression checks: 114 passed plus verb/config checks.
+
+2026-11-12, approved item-impact audit follow-up (findings 1-4). Implemented a
+native focusable Plus-tab inspector, measured UTF-8 pagination and tooltip fit
+fallbacks, and a one-message unsupported-only state. The 85 focused host tests
+pass, including save-metadata/transaction regressions; native acceptance remains
+blocked. The improved refusal identifies Wine's `Z:\` root, not a particular
+save file, without exempting the root or changing save-path safety rules.
+[Follow-up and approval status](../anti-slop/follow-up-001-2026-11-12.md).
+
+2026-11-12, item-impact tooltip implementation draft in `item-impact-tooltips`.
+New local QoL module adds narrowly labeled direct-power/channel details to existing
+item tooltips and live skill power/cooldown/native run-damage tooltips in the HUD.
+[Design and scope](design/item-impact-tooltips.md). Not compiled or live-verified:
+the fresh worktree's Linux GameLab doctor rejects the save-path confirmation gate
+(reparse/symlink paths), with generated runtime prerequisites also missing. No gate
+was bypassed and no real saves or installed mods were changed. Research PR #122
+remains separate. The [after-implementation audit](../anti-slop/audit-001-2026-11-12.md)
+lists approval-needed follow-ups; 31 focused host tests and override checks pass,
+but the full Linux suite is blocked by 18 Windows-only imports at collection.
+
 Running project status: the newest entries first, then the QA checkpoints and historical
 sweeps. The engine and reverse-engineering notes behind each change are in
 [RE_NOTES.md](RE_NOTES.md).

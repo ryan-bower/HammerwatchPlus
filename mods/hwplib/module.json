@@ -8,6 +8,8 @@
     "scripts/GUI/PlayerMenu/Character.as",
     "scripts/GUI/Widgets/EquipmentItemWidget.as",
     "scripts/GUI/PlayerStashWindow.as",
+    "scripts/GUI/Tooltip.as",
+    "scripts/GUI/CompareItemTooltip.as",
     "scripts/GUI/Widgets/StashItemWidget.as",
     "scripts/GUI/PlayerMenu/Modifications.as",
     "system/messages.net",

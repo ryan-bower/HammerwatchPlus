@@ -1,0 +1,29 @@
+{
+  "name": "impacttips-native-checks",
+  "about": "Forced-state tests, not ordinary combat: native font pagination conservation/fit, visible page controls and caveat retention, then a seeded mission damage counter compared with the qualified display.",
+  "fixture": "town-paladin",
+  "mods": ["gamelab-impacttips"],
+  "timeout": 180,
+  "steps": [
+    {"do": "console", "line": "hwp impactcheck", "expect": "impactcheck PASS"},
+    {"do": "console", "line": "hwp impactstress"},
+    {"do": "sleep", "seconds": 0.3},
+    {"do": "gl", "verb": "widget", "args": ["impact-page"], "save_as": "first"},
+    {"do": "click", "widget": "impact-page-next"},
+    {"do": "gl", "verb": "widget", "args": ["impact-page"], "save_as": "second"},
+    {"do": "compare", "a": "first", "b": "second", "differ": ["widget.text"]},
+    {"do": "shot", "name": "stress-page-two"},
+    {"do": "click", "widget": "impact-page-previous"},
+    {"do": "gl", "verb": "widget", "args": ["impact-page"], "save_as": "back"},
+    {"do": "compare", "a": "first", "b": "back", "same": ["widget.text"]},
+    {"do": "click", "widget": "impact-close"},
+    {"do": "gl", "verb": "mission", "args": ["dark_citadel", "0"], "expect": {"ok": true}},
+    {"do": "wait_phase", "phase": "mission", "timeout": 90},
+    {"do": "console", "line": "hwp impactcounter", "expect": "impactcounter PASS"},
+    {"do": "console", "line": "hwp inspectimpact"},
+    {"do": "sleep", "seconds": 0.3},
+    {"do": "shot", "name": "seeded-mission-counter"},
+    {"do": "click", "widget": "impact-close"},
+    {"do": "log_clean"}
+  ]
+}

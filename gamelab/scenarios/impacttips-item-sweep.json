@@ -1,0 +1,14 @@
+{
+  "name": "impacttips-item-sweep",
+  "about": "Loaded item constructor partition, one rolled variant per eligible Common, Uncommon, Rare and Epic quality. Generation consumes RNG before preview snapshots. Whitelisted non-drop definitions use only canonical quality and forced-state HWP factory equivalents, not random drop availability. This is not all affix combinations, gameplay or hover acceptance.",
+  "fixture": "town-wizard-impacttips",
+  "mods": ["hwplib", "hwplib-luck", "hwplib-classui", "abyss", "architect", "bufftips", "campaign", "chatlinks", "classes", "colors", "deathrecap", "droptrade", "farming", "firearms", "fishing", "gambler", "groupcombo", "keys", "laststats", "legacy", "maps", "mercenary", "objectives", "pets", "puzzles", "specs", "stash", "strongbox", "tavern", "trinkets", "waygates", "roulette", "autoaim", "summons", "valuables", "wavemode", "weapons", "weaponswap", "goldworth", "mmhmm", "orbwarn", "mapicons", "petrooms", "affixes", "attrclick", "partyexit", "salvage", "freeskills", "impacttips", "gamelab-impacttips"],
+  "timeout": 180,
+  "steps": [
+    {"do": "log_has", "pattern": "\\[HWP:impacttips\\] ready", "timeout": 20},
+    {"do": "gl", "verb": "state", "expect": {"phase": "town", "player.class": "wizard", "player.dead": false}},
+    {"do": "console", "line": "hwp impactitems", "expect": "impactitems READY: bounded sweep started"},
+    {"do": "log_has", "timeout": 120, "pattern": "\\[impactitems\\] \\{\\\"event\\\":\\\"end\\\",.*\\\"failures\\\":0,.*\\\"base_definitions\\\":242,\\\"base_generated\\\":242,\\\"base_checked\\\":242,\\\"base_quality_variants_generated\\\":[0-9]+,\\\"base_quality_variants_checked\\\":[0-9]+,\\\"base_setup_failed\\\":0,\\\"hwp_affix_overrides\\\":[0-9]+,\\\"hwp_affix_extras\\\":[0-9]+,\\\"truncated\\\":false,\\\"partition_pass\\\":true\\}"},
+    {"do": "log_clean"}
+  ]
+}

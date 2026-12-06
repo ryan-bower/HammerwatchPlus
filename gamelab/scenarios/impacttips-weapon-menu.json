@@ -1,0 +1,29 @@
+{
+  "name": "impacttips-weapon-menu",
+  "about": "Native mods-tab item-skill hover drives the information panel without a popup; click is not applicable. Not ImpactTips preview coverage.",
+  "fixture": "town-wizard-impacttips",
+  "mods": ["gamelab-impacttips"],
+  "timeout": 120,
+  "steps": [
+    {"do": "gl", "verb": "equip", "args": ["mainhand_wand_fire_01", "common", 1], "expect": {"ok": true}},
+    {"do": "gl", "verb": "equip", "args": ["offhand_tome_fire_01", "common", 1], "expect": {"ok": true}},
+    {"do": "gl", "verb": "menu", "args": ["mods"], "expect": {"ok": true, "tab": "PlayerMenuModificationsTab"}},
+    {"do": "mark", "name": "weapon-menu-start"},
+    {"do": "mark", "name": "mainhand"},
+    {"do": "console", "line": "hwp impactweaponmenu prepare mainhand", "expect": "impactweaponmenu READY mainhand"},
+    {"do": "log_capture", "pattern": "impactweaponmenu READY mainhand x=(?P<x>[0-9]+) y=(?P<y>[0-9]+)", "save_as": "main"},
+    {"do": "gl", "verb": "pointer", "args": ["{$main.match.x}", "{$main.match.y}", "move"], "expect": {"ok": true, "posKept": true}},
+    {"do": "log_has", "pattern": "\\[impactweaponmenu\\] hover PASS native_popup_disabled kind=mainhand", "since": "mainhand", "timeout": 10},
+    {"do": "console", "line": "hwp impactweaponmenu panel", "expect": "impactweaponmenu panel PASS kind=mainhand"},
+    {"do": "shot", "name": "weapon-menu-mainhand-panel", "settle": false},
+    {"do": "mark", "name": "offhand"},
+    {"do": "console", "line": "hwp impactweaponmenu prepare offhand", "expect": "impactweaponmenu READY offhand"},
+    {"do": "log_capture", "pattern": "impactweaponmenu READY offhand x=(?P<x>[0-9]+) y=(?P<y>[0-9]+)", "save_as": "off"},
+    {"do": "gl", "verb": "pointer", "args": ["{$off.match.x}", "{$off.match.y}", "move"], "expect": {"ok": true, "posKept": true}},
+    {"do": "log_has", "pattern": "\\[impactweaponmenu\\] hover PASS native_popup_disabled kind=offhand", "since": "offhand", "timeout": 10},
+    {"do": "console", "line": "hwp impactweaponmenu panel", "expect": "impactweaponmenu panel PASS kind=offhand"},
+    {"do": "shot", "name": "weapon-menu-offhand-panel", "settle": false},
+    {"do": "log_lacks", "pattern": "\\[impactweaponmenu\\] (?:FAIL|TIMEOUT)", "since": "weapon-menu-start"},
+    {"do": "log_clean"}
+  ]
+}

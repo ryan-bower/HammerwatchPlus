@@ -1,0 +1,24 @@
+<gui>
+	<sprites>
+		%include "gui/scalablebutton_sprites.inc"
+		%include "gui/panel_decoration.inc"
+	</sprites>
+	<doc>
+		<group>
+			<panel id="impact-panel" width="360" height="280" anchor="0.5 0.5" style="standard">
+				<text id="impact-title" text=".hwp.impacttips.inspect_title" font="title" width="344" align="center" offset="8 8" />
+				<scalebutton id="impact-skills" nav-pos="0 0" func="skills" spriteset="scalebutton-regular" width="170" height="18" offset="8 36" text=".hwp.impacttips.skills" />
+				<scalebutton id="impact-items" nav-pos="1 0" func="items" spriteset="scalebutton-regular" width="170" height="18" offset="182 36" text=".hwp.impacttips.items" />
+				<clip id="impact-clip" width="344" height="138" offset="8 64">
+					<text id="impact-body" text="" font="text" width="344" />
+				</clip>
+				<scalebutton id="impact-previous" nav-pos="0 1" func="previous" spriteset="scalebutton-regular" width="170" height="18" offset="8 210" text=".hwp.impacttips.previous" />
+				<scalebutton id="impact-next" nav-pos="1 1" func="next" spriteset="scalebutton-regular" width="170" height="18" offset="182 210" text=".hwp.impacttips.next" />
+				<scalebutton id="impact-page-previous" nav-pos="0 2" func="page-previous" spriteset="scalebutton-regular" width="170" height="18" offset="8 232" text=".hwp.impacttips.page_previous" />
+				<scalebutton id="impact-page-next" nav-pos="1 2" func="page-next" spriteset="scalebutton-regular" width="170" height="18" offset="182 232" text=".hwp.impacttips.page_next" />
+				<text id="impact-page" text="" font="text" width="230" offset="8 257" />
+				<scalebutton id="impact-close" nav-pos="1 3" func="close" spriteset="scalebutton-regular" width="80" height="18" offset="272 254" text=".hwp.impacttips.close" />
+			</panel>
+		</group>
+	</doc>
+</gui>

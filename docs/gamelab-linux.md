@@ -91,7 +91,12 @@ automatically. Missing dependencies return exit 2, without starting the game.
   the player's Proton prefix. A host lock serializes access. Cleanup targets only
   this private Wine prefix. The existing GameLab game directory and Windows
   locks/assertions are still used.
-- Linux Steam/install paths are passed as Wine `Z:` paths. The real game's Proton
+- In the Proton bridge, paths under `/home` use a private `H:` mapping to `/home`;
+  other paths retain Wine's `Z:` mapping. This avoids traversing `steam-run`'s
+  `/home` bind mount as a directory reparse. Conflicting `H:` mappings are refused,
+  never replaced. Save validation verifies fixed drive anchors with a volume GUID
+  and exact reverse mount mapping; descendant reparses remain refused.
+  The real game's Proton
   `AppData/Local` is discovered in the game's Steam library and passed through for
   backup discovery. An explicit `HWP_LOCALAPPDATA` overrides this; it must name the
   **real game's** appdata directory, not the private Wine prefix's appdata.

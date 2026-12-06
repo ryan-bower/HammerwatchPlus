@@ -1,0 +1,23 @@
+{
+  "name": "impacttips-universal-contexts",
+  "about": "Wizard fixture: coverage inventory, live Fireball HUD, native skill constructors with rank-one and target-rank-two Fireball, equipped weapon, equipped item-skill and central comparison constructors and fit fallback. The comparison candidate is the equipped main hand, not an unequipped item or menu hover. This does not verify every skill or the trainer and weapon menu paths.",
+  "fixture": "town-wizard-impacttips",
+  "mods": ["gamelab-impacttips"],
+  "timeout": 180,
+  "steps": [
+    {"do": "console", "line": "hwp impactcoverage", "expect": "impactcoverage export complete"},
+    {"do": "log_has", "name": "coverage export ended without truncation", "pattern": "\\[impactcoverage\\] \\{\"event\":\"end\",\"count\":[0-9]+,\"truncated\":false\\}"},
+    {"do": "console", "line": "hwp impactcheck", "expect": "impactcheck PASS"},
+    {"do": "console", "line": "hwp impacthits", "expect": "impacthits PASS"},
+    {"do": "console", "line": "hwp impactranks", "expect": "impactranks PASS"},
+    {"do": "console", "line": "hwp impactitemskill", "expect": "impactitemskill PASS"},
+    {"do": "console", "line": "hwp impactweapon", "expect": "impactweapon PASS"},
+    {"do": "console", "line": "hwp impactcompare", "expect": "impactcompare PASS"},
+    {"do": "console", "line": "hwp impacthoverpoint fireball"},
+    {"do": "log_capture", "pattern": "impacthover x=(?P<x>[0-9]+) y=(?P<y>[0-9]+)", "save_as": "icon"},
+    {"do": "gl", "verb": "pointer", "args": ["{$icon.match.x}", "{$icon.match.y}", "move"]},
+    {"do": "sleep", "seconds": 0.4},
+    {"do": "console", "line": "hwp impacthovercheck fireball", "expect": "impacthover PASS"},
+    {"do": "log_clean"}
+  ]
+}

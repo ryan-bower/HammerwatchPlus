@@ -59,6 +59,55 @@ def _relative(value: str) -> list[str]:
     return parts
 
 
+def _volume_root_identity(root: str) -> str | None:
+    """Ask Windows for a fixed volume and verify its mount-path round trip."""
+    if sys.platform != "win32":
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    try:
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        drive_type = kernel.GetDriveTypeW
+        drive_type.argtypes = (wintypes.LPCWSTR,)
+        drive_type.restype = wintypes.UINT
+        if drive_type(root) != 3:  # DRIVE_FIXED; never admit a network namespace here
+            return None
+        get_name = kernel.GetVolumeNameForVolumeMountPointW
+        get_name.argtypes = (wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD)
+        get_name.restype = wintypes.BOOL
+        volume = ctypes.create_unicode_buffer(1024)
+        if not get_name(root, volume, len(volume)):
+            return None
+        match = re.fullmatch(r"\\\\\?\\Volume\{([0-9a-fA-F-]{36})\}\\", volume.value)
+        if match is None:
+            return None
+        uuid.UUID(match[1])
+        get_paths = kernel.GetVolumePathNamesForVolumeNameW
+        get_paths.argtypes = (wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD,
+                             ctypes.POINTER(wintypes.DWORD))
+        get_paths.restype = wintypes.BOOL
+        paths = ctypes.create_unicode_buffer(32768)
+        needed = wintypes.DWORD()
+        if not get_paths(volume.value, paths, len(paths), ctypes.byref(needed)) or needed.value > len(paths):
+            return None
+        mounts = paths[:needed.value].split("\0")
+        return volume.value if root.casefold() in {mount.casefold() for mount in mounts} else None
+    except (OSError, AttributeError, ValueError):
+        return None
+
+
+def _verified_volume_anchor(entry: Path, info) -> bool:
+    # Wine reports a fixed drive's namespace root as a mount-point reparse. That
+    # is not a junction within a save path. Admit only a kernel-verified drive
+    # anchor; every directory/leaf below it still receives the ordinary checks.
+    if (str(entry) != entry.anchor or not re.fullmatch(r"[A-Za-z]:\\", str(entry))
+            or not stat.S_ISDIR(info.st_mode)
+            or getattr(info, "st_reparse_tag", 0) != 0xA0000003):
+        return False
+    return _volume_root_identity(str(entry)) is not None
+
+
 def _safe_join(root: Path, relative: str | None, *, independent: bool = False) -> Path:
     parts = [] if relative is None else _relative(relative)
     root = Path(root).absolute()
@@ -75,7 +124,16 @@ def _safe_join(root: Path, relative: str | None, *, independent: bool = False) -
             except FileNotFoundError:
                 continue
             if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
-                raise MetadataError("reparse/symlink save paths are not accepted")
+                if _verified_volume_anchor(entry, info):
+                    continue
+                try:
+                    target = os.readlink(entry)
+                except OSError:
+                    target = "<no readable link target>"
+                raise MetadataError(
+                    f"reparse/symlink save paths are not accepted: {entry} -> {target} "
+                    f"(mode={info.st_mode:#o}, attributes={getattr(info, 'st_file_attributes', 0):#x}, "
+                    f"tag={getattr(info, 'st_reparse_tag', 0):#x})")
             if independent and stat.S_ISREG(info.st_mode) and getattr(info, "st_nlink", 1) > 1:
                 raise MetadataError("hardlinked backup metadata or restore target is not independent")
         if not path.resolve().is_relative_to(root.resolve()):

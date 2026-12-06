@@ -1,0 +1,116 @@
+--- a/mods/impacttips/scripts/HWP/ImpactTips/HitDamage.as
++++ b/mods/impacttips/scripts/HWP/ImpactTips/HitDamage.as
+@@ -214,7 +214,7 @@
+ 						}
+ 					}
+ 					else if (type == "SpawnUnit")
+-						Omit("target health or spawned unit behavior is required", true);
++						KnownTrap(data, depth + 1);
+ 					else if (type == "SpawnEffect" || type == "PlayParticleEffect" || type == "SpawnSelfEffect"
+ 						|| type == "ApplyBuff" || type == "ApplyBuffList" || type == "AddStacks"
+ 						|| type == "ShootBolt" || type == "HitscanRandomEnemy" || type == "ShootRandomEnemy"
+@@ -248,6 +248,64 @@
+ 						Packet(packets[i], label);
+ 			}
+ 
++			void KnownTrap(SValue@ spawn, int depth)
++			{
++				if (depth > 4) { Omit("effect nesting limit"); return; }
++				if (visited >= 128) { Omit("trap traversal limit"); return; }
++				visited++;
++				auto unit = player.m_unit;
++				string path = GetParamString(unit, spawn, "unit", false);
++				if (path.isEmpty()) { Omit("missing spawned unit path"); return; }
++				if (path != "players/ranger/units/bear_trap.unit" && path != "players/ranger/units/bear_trap_ice.unit")
++				{
++					Omit("unsupported spawned unit: " + path, true);
++					return;
++				}
++				Omit("trap trigger and explosion intensity depend on targets and distance", true);
++				auto producer = Resources::GetUnitProducer(path);
++				if (producer is null) { Omit("missing trap producer"); return; }
++				auto params = producer.GetBehaviorParams();
++				if (params is null) { Omit("missing trap parameters"); return; }
++				auto skills = GetParamArray(unit, params, "skills", false);
++				if (skills is null) { Omit("missing trap skills"); return; }
++				for (uint i = 0; i < skills.length(); i++)
++				{
++					if (depth + 1 > 4) { Omit("effect nesting limit"); return; }
++					if (visited >= 128) { Omit("trap traversal limit"); return; }
++					visited++;
++					auto data = skills[i];
++					if (data is null) { Omit("missing trap skill"); continue; }
++					string type = GetParamString(unit, data, "class", false);
++					if (type != "CompositeActorTriggeredSkill" || GetParamString(unit, data, "trigger", false) != "OnDeath")
++					{
++						Omit("unsupported trap skill or trigger: " + type, true);
++						continue;
++					}
++					if (GetParamArray(unit, data, "effects", false) !is null || GetParamDictionary(unit, data, "effect", false) !is null)
++						Omit("trap skill effects excluded", true);
++					auto actions = GetParamArray(unit, data, "actions", false);
++					if (actions is null) { Omit("missing trap actions"); continue; }
++					for (uint j = 0; j < actions.length(); j++)
++					{
++						if (depth + 2 > 4) { Omit("effect nesting limit"); return; }
++						if (visited >= 128) { Omit("trap traversal limit"); return; }
++						visited++;
++						auto action = actions[j];
++						if (action is null) { Omit("missing trap action"); continue; }
++						string actionType = GetParamString(unit, action, "class", false);
++						if (actionType.isEmpty()) { Omit("trap action modifier excluded", true); break; }
++						if (actionType == "Explode")
++						{
++							if (!GetParamBool(unit, action, "split-effect-intensity", false, false))
++								RawEffects(action, "", "hit_explosion", depth + 3);
++							else Omit("split explosion intensity excluded", true);
++						}
++						else if (actionType != "PlaySound" && actionType != "SpawnEffect")
++							Omit("unsupported trap action: " + actionType, true);
++					}
++				}
++			}
++
+ 			void Projectile(UnitProducer@ producer)
+ 			{
+ 				if (producer is null) { Omit("missing projectile producer"); return; }
+--- /dev/null
++++ b/tests/test_impacttips_trap.py
+@@ -0,0 +1,37 @@
++"""Static contracts for the bounded raw trap preview, not runtime game tests."""
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++SOURCE = (ROOT / "mods/impacttips/scripts/HWP/ImpactTips/HitDamage.as").read_text()
++RAW = SOURCE.split("void RawEffectEntries(", 1)[1].split("void KnownTrap(", 1)[0]
++TRAP = SOURCE.split("void KnownTrap(", 1)[1].split("void Projectile(", 1)[0]
++
++
++def test_only_raw_spawn_effect_routes_to_known_trap():
++    assert 'else if (type == "SpawnUnit")\n\t\t\t\t\t\tKnownTrap(data, depth + 1);' in RAW
++    assert 'GetParamString(unit, spawn, "unit", false)' in TRAP
++    assert 'path != "players/ranger/units/bear_trap.unit"' in TRAP
++    assert 'path != "players/ranger/units/bear_trap_ice.unit"' in TRAP
++    assert TRAP.index("unsupported spawned unit") < TRAP.index("Resources::GetUnitProducer(path)")
++    for forbidden in ("Initialize(", "InstantiateClass(", "SpawnUnit(", "GetScriptBehavior("):
++        assert forbidden not in TRAP
++
++
++def test_trigger_actions_and_shared_limits_are_bounded():
++    for text in ('GetBehaviorParams()', '"skills"', '"CompositeActorTriggeredSkill"',
++                 '"trigger", false) != "OnDeath"', '"actions"', 'actionType == "Explode"',
++                 'actionType != "PlaySound"', 'actionType != "SpawnEffect"',
++                 'RawEffects(action, "", "hit_explosion", depth + 3)',
++                 'split-effect-intensity', 'trap action modifier excluded',
++                 'missing trap skill', 'missing trap action', 'unsupported trap action',
++                 'visited >= 128', 'depth + 1 > 4', 'depth + 2 > 4'):
++        assert text in TRAP
++    assert 'depth > 4' in TRAP
++    assert 'trap trigger and explosion intensity depend on targets and distance' in TRAP
++    assert 'effect modifier changes targeting, intensity or conditions' in RAW
++
++
++def test_packets_still_use_normal_player_scaling():
++    assert 'int64 value = Scale(info);' in SOURCE
++    assert 'effect.FillDamage(player, null, info, 1.0f);' in SOURCE
++    assert 'classification = "damage";' in SOURCE

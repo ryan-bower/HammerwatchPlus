@@ -369,9 +369,9 @@ class PlayerMenuCharacterTab : MenuTab
 		m_menuContext = true;
 
 		if (cast<CompareItemTooltip>(m_manager.m_tooltip) !is null)
-			m_manager.SetTooltip(Item::BuildItemTooltip(equipment.m_item, equipment.m_item.GetPrice(), 1, false), true);
+			m_manager.SetTooltip(HWP::ItemInsights::Decorate(Item::BuildItemTooltip(equipment.m_item, equipment.m_item.GetPrice(), 1, false), equipment.m_item), true);
 		else
-			m_manager.SetTooltip(Item::BuildCompareItemTooltip(equipment.m_item, equipment.m_item.GetPrice()), true);
+			m_manager.SetTooltip(HWP::ItemInsights::Decorate(Item::BuildCompareItemTooltip(equipment.m_item, equipment.m_item.GetPrice()), equipment.m_item), true);
 
 		auto host = cast<AWindowObject>(m_tabSystem.m_host);
 		if (host is null)
@@ -609,7 +609,7 @@ class PlayerMenuCharacterTab : MenuTab
 			if (equipmentWidget.m_item is null || equipmentWidget.m_type != ItemWidgetType::Inventory)
 				return AWindowObject::Update(ms, gameInput, menuInput);
 
-			m_manager.SetTooltip(Item::BuildItemTooltip(equipmentWidget.m_item, equipmentWidget.m_item.GetPrice(), 1, false), true);
+			m_manager.SetTooltip(HWP::ItemInsights::Decorate(Item::BuildItemTooltip(equipmentWidget.m_item, equipmentWidget.m_item.GetPrice(), 1, false), equipmentWidget.m_item), true);
 		}
 
 		return AWindowObject::Update(ms, gameInput, menuInput);

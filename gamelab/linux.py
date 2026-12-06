@@ -38,8 +38,24 @@ def termination_signals():
 
 
 def windows_path(path: str | Path) -> str:
-    """Wine's default Z: mapping, without starting Wine on the user's display."""
-    return "Z:" + str(Path(path).expanduser().resolve()).replace("/", "\\")
+    """Use the private home-volume drive across steam-run's /home bind mount."""
+    resolved = Path(path).expanduser().resolve()
+    if os.environ.get("HWP_PROTON") == "1" and resolved.is_relative_to("/home"):
+        relative = resolved.relative_to("/home")
+        return "H:\\" + (str(relative).replace("/", "\\") if relative.parts else "")
+    return "Z:" + str(resolved).replace("/", "\\")
+
+
+def ensure_home_drive() -> None:
+    if os.environ.get("HWP_PROTON") != "1":
+        return
+    mapping = PREFIX / "dosdevices" / "h:"
+    mapping.parent.mkdir(parents=True, exist_ok=True)
+    if os.path.lexists(mapping):
+        if not mapping.is_symlink() or os.readlink(mapping) != "/home":
+            raise RuntimeError(f"private home drive mapping conflicts: {mapping}")
+    else:
+        mapping.symlink_to("/home", target_is_directory=True)
 
 
 def steam_running(proc_root: Path = Path("/proc")) -> bool:
@@ -234,6 +250,14 @@ def translate_arguments(argv: list[str]) -> list[str]:
     return args
 
 
+def bridge_timeout(argv: list[str]) -> int | None:
+    if argv[0] in ("run", "suite") or "--fix" in argv:
+        return None
+    if argv[0] == "doctor":
+        return 900
+    return 180
+
+
 def main(argv: list[str]) -> int:
     try:
         with termination_signals():
@@ -295,6 +319,7 @@ def _main(argv: list[str]) -> int:
             return 4
         try:
             PREFIX.parent.mkdir(parents=True, exist_ok=True)
+            ensure_home_drive()
             with isolated_display(runtime["Xvfb"]) as display:
                 env = child_environment(display)
                 # Wine startup and cleanup must use the same server binary.
@@ -325,9 +350,9 @@ def _main(argv: list[str]) -> int:
                 proc = None
                 try:
                     proc = subprocess.Popen(cmd, cwd=REPO, env=env, start_new_session=True)
-                    # The scenario launcher enforces its own deadline; doctor/reset
-                    # also need a bound when Wine startup or a tool blocks on a dialog.
-                    proc.wait(timeout=180 if argv[0] not in ("run", "suite") and "--fix" not in argv else None)
+                    # Scenarios enforce their own deadlines; other commands need
+                    # a bound for Wine startup or tools blocked on a dialog.
+                    proc.wait(timeout=bridge_timeout(argv))
                     if output.is_file():
                         print(output.read_text(encoding="utf-8"), end="", flush=True)
                     if not result.is_file():

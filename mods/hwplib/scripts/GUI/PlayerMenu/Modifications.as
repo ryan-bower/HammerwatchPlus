@@ -1099,9 +1099,11 @@ void AppendSkillDesc(PlayerRecord@ record, StringBuilder@ desc, PlayerSkillDef@ 
 	}
 	else
 	{
+		array<SValue@> previous = player.m_currSkillData;
 		player.PrepareSkillFetchData(skillDef.m_idHash);
 		
 		desc.Append(Resources::GetString(player.m_unit, skillDef.m_description, g_bookColors, descParams));
 		desc.Append(Resources::GetString(player.m_unit, paramsStr.String()));
+		player.m_currSkillData = previous;
 	}
 }

@@ -60,6 +60,22 @@ import qa_batch  # noqa: E402
 VENV_PY = REPO / ".venv" / "Scripts" / "python.exe"
 PY_DEPS = ("lz4", "pefile", "PIL")        # pyproject.toml dependencies, by import name
 BOOTSTRAP_FREE_GB = 3                     # gamecode/ is ~1 GB unpacked, plus PACKAGER scratch
+TRACE = os.environ.get("HWP_DOCTOR_TRACE") == "1"
+TRACE_START = time.monotonic()
+
+
+def trace(message: str) -> None:
+    if TRACE:
+        print(f"[doctor trace +{time.monotonic() - TRACE_START:.3f}s] {message}",
+              file=sys.stderr, flush=True)
+
+
+def traced_call(label, func, *args):
+    trace(f"{label}: begin")
+    try:
+        return func(*args)
+    finally:
+        trace(f"{label}: end")
 
 
 class Report:
@@ -86,7 +102,16 @@ def python() -> str:
 
 
 def run_py(args: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run([python(), *args], cwd=REPO, capture_output=True, text=True)
+    label = f"subprocess {args}"
+    trace(f"{label}: begin")
+    try:
+        if TRACE and Path(args[0]).name == "bootstrap.py" and "--verify" in args:
+            result = subprocess.run([python(), *args], cwd=REPO, stdout=subprocess.PIPE, text=True)
+            result.stderr = ""
+            return result
+        return subprocess.run([python(), *args], cwd=REPO, capture_output=True, text=True)
+    finally:
+        trace(f"{label}: end")
 
 
 def deps_missing(py: str) -> list[str]:
@@ -338,21 +363,21 @@ def local_content(r: Report, fix: bool, hoh1: tuple[str, Path | None, str]) -> N
         r.check("class-swapped base units (class_units.py)", False,
                 hint="needs gamecode/sdk/hoh2/ first (bootstrap.py, above)")
     else:
-        bad, total = class_units_problems()
+        bad, total = traced_call("class_units_problems", class_units_problems)
         if bad and fix:
             r.info(f"running tools/class_units.py ({len(bad)} of {total} units missing or stale)")
             c = run_py([str(REPO / "tools" / "class_units.py")])
             r.info(f"class_units.py exit {c.returncode}: {' | '.join(c.stdout.strip().splitlines()[-3:])}")
             if c.returncode:
                 print(c.stdout[-2000:] + c.stderr[-2000:])
-            bad, total = class_units_problems()
+            bad, total = traced_call("class_units_problems", class_units_problems)
         r.check("class-swapped base units (class_units.py)", not bad,
                 f"{len(bad)} of {total} missing or stale (first: {bad[:2]}); `python tools/class_units.py`"
                 if bad else f"{total} units in mods/keys, mods/pets, mods/colors")
 
-    hoh1_imports(r, fix, hoh1, base_ok)
-    pet_dyes(r, fix, base_ok)
-    forgemaster_units(r, fix, base_ok)
+    traced_call("hoh1_imports", hoh1_imports, r, fix, hoh1, base_ok)
+    traced_call("pet_dyes", pet_dyes, r, fix, base_ok)
+    traced_call("forgemaster_units", forgemaster_units, r, fix, base_ok)
 
 
 def pet_dyes(r: Report, fix: bool, base_ok: bool) -> None:
@@ -408,9 +433,9 @@ def hoh1_imports(r: Report, fix: bool, hoh1: tuple[str, Path | None, str], base_
         r.info("HoH1 content (import_hoh1.py pets/levels/campaign/classes): waits for the HoH1 answer above")
         return
     for name in IMPORTS:
-        missing = import_missing(name)
+        missing = traced_call(f"import_missing {name}", import_missing, name)
         label = f"HoH1 {name} imported (import_hoh1.py {name})"
-        if name == "campaign" and missing and campaign_foreign():
+        if name == "campaign" and missing and traced_call("campaign_foreign", campaign_foreign):
             r.check(label, False, hint=f"{CAMPAIGN / 'hoh1'} exists but import_hoh1.py did not write it (no "
                                        ".hwp-generated marker): ask the user whether it can be moved away; "
                                        "doctor does not --force over it")
@@ -422,7 +447,7 @@ def hoh1_imports(r: Report, fix: bool, hoh1: tuple[str, Path | None, str], base_
             r.info(f"import_hoh1.py {name} exit {c.returncode} in {time.time() - t0:.0f}s")
             if c.returncode:
                 print(c.stdout[-2000:] + c.stderr[-2000:])
-            missing = import_missing(name)
+            missing = traced_call(f"import_missing {name}", import_missing, name)
         hint = (f"missing {missing[:2]}" + ("; needs gamecode/sdk/hoh2/ (bootstrap.py)" if name in NEEDS_BASE
                                              and not base_ok else f"; `python tools/hoh1/import_hoh1.py {name}`"))
         r.check(label, not missing, "present", hint=hint)
@@ -740,7 +765,7 @@ def diagnose(fix: bool, force_smoke: bool = False, no_smoke: bool = False) -> Re
     r.check("gamelab game dir linked (env_link.py)", not problems, "; ".join(problems[:4]))
 
     print("local content (gitignored, made from your own installs):")
-    local_content(r, fix, hoh1)
+    traced_call("local_content", local_content, r, fix, hoh1)
 
     if no_smoke:
         # tools/run.py: a play session needs the content rows, not a lab boot (the launcher's

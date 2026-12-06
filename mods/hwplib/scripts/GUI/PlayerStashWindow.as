@@ -142,7 +142,7 @@ class PlayerStashWindow : AWindowObject
 		if (cast<CompareItemTooltip>(m_manager.m_tooltip) !is null)
 			m_manager.SetTooltip(Item::BuildItemTooltip(hoveringEquipment, hoveringEquipment.GetPrice(), 1, false), true);
 		else
-			m_manager.SetTooltip(Item::BuildCompareItemTooltip(hoveringEquipment, hoveringEquipment.GetPrice()), true);
+			m_manager.SetTooltip(HWP::ItemInsights::Decorate(Item::BuildCompareItemTooltip(hoveringEquipment, hoveringEquipment.GetPrice()), hoveringEquipment), true);
 	}
 
 	void MenuAdditional()

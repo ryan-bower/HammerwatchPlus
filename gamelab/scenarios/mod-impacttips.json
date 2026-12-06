@@ -1,0 +1,13 @@
+{
+  "name": "mod-impacttips",
+  "about": "Compile/load smoke and read-only command wiring for impacttips. Not an item-impact, gameplay or visual acceptance test.",
+  "fixture": "town-paladin",
+  "mods": ["impacttips"],
+  "timeout": 120,
+  "steps": [
+    {"do": "log_has", "pattern": "\\[HWP:impacttips\\] ready", "timeout": 20},
+    {"do": "gl", "verb": "state", "expect": {"phase": "town"}},
+    {"do": "console", "line": "hwp impact", "expect": "Live skill details"},
+    {"do": "log_clean"}
+  ]
+}

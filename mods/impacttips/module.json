@@ -1,0 +1,19 @@
+{
+  "id": "impacttips",
+  "requires": ["hwplib"],
+  "overrides": [],
+  "exclude": [],
+  "config": {
+    "title": "Item impact and skill tooltips",
+    "about": "Explain item damage channels and inspect skills for calculated hit damage, current cooldown and recorded run damage.",
+    "toggle": "impacttips.enabled",
+    "scope": "local",
+    "applies": "now",
+    "settings": [
+      {
+        "option": "impacttips.inspect",
+        "about": "Open a controller-accessible, paged view of current skills, equipped items, bag equipment and collected trinkets."
+      }
+    ]
+  }
+}

@@ -28,6 +28,16 @@
 					</array>
 				</dict>
 				<dict>
+					<string name="id">impacttips</string>
+					<bool name="shared">false</bool>
+					<string name="toggle">impacttips.enabled</string>
+					<bool name="host">false</bool>
+					<bool name="level">false</bool>
+					<array name="settings">
+						<dict><string name="option">impacttips.inspect</string></dict>
+					</array>
+				</dict>
+				<dict>
 					<string name="id">chatlinks</string>
 					<bool name="shared">false</bool>
 					<string name="toggle">chatlinks.enabled</string>

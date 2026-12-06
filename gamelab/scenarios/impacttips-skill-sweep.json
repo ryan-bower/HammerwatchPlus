@@ -1,0 +1,14 @@
+{
+  "name": "impacttips-skill-sweep",
+  "about": "Forced-state loaded definition sweep: native current-rank tooltips and projected provider decoration, not projected trainer tooltips or combat verification.",
+  "fixture": "town-wizard-impacttips",
+  "mods": ["hwplib", "hwplib-luck", "hwplib-classui", "abyss", "architect", "bufftips", "campaign", "chatlinks", "classes", "colors", "deathrecap", "droptrade", "farming", "firearms", "fishing", "gambler", "groupcombo", "keys", "laststats", "legacy", "maps", "mercenary", "objectives", "pets", "puzzles", "specs", "stash", "strongbox", "tavern", "trinkets", "waygates", "roulette", "autoaim", "summons", "valuables", "wavemode", "weapons", "weaponswap", "goldworth", "mmhmm", "orbwarn", "mapicons", "petrooms", "affixes", "attrclick", "partyexit", "salvage", "freeskills", "impacttips", "gamelab-impacttips"],
+  "timeout": 180,
+  "steps": [
+    {"do": "log_has", "pattern": "\\[HWP:impacttips\\] ready", "timeout": 20},
+    {"do": "gl", "verb": "state", "expect": {"phase": "town", "player.class": "wizard", "player.dead": false}},
+    {"do": "console", "line": "hwp impactsweep", "expect": "impactsweep READY"},
+    {"do": "log_has", "name": "complete native and projected sweep", "pattern": "\\[impactsweep\\] \\{\"event\":\"end\",\"definitions\":[1-9][0-9]*,\"native_done\":[1-9][0-9]*,\"expected_ranks\":[1-9][0-9]*,\"projected_done\":[1-9][0-9]*,\"failures\":0,\"pass\":true\\}", "timeout": 150},
+    {"do": "log_clean"}
+  ]
+}

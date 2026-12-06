@@ -1,0 +1,5 @@
+<dict>
+	<string name="name">GameLab Impact Tips Checks</string>
+	<string name="author">HammerwatchPlus GameLab</string>
+	<string name="description">Test harness only: native font pagination stress and seeded run-counter wiring. Never deployed to a play install.</string>
+</dict>

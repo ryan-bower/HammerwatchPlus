@@ -1,0 +1,13 @@
+{
+  "name": "impacttips-family-checks",
+  "about": "Read-only loaded definitions at ranks 1 and 2 with the normal HWP stack and wizard current stats. Checked skills are uninstantiated and unpicked; starting ranks can give a nonzero effective level. Other-class base forecasts exclude source skill multipliers and are not owned-skill gameplay claims. No skills are acquired, equipped or cast. Frost modifier is conditional; unsupported ice contributions are not a cast total.",
+  "fixture": "town-wizard-impacttips",
+  "mods": ["hwplib", "hwplib-luck", "hwplib-classui", "abyss", "architect", "bufftips", "campaign", "chatlinks", "classes", "colors", "deathrecap", "droptrade", "farming", "firearms", "fishing", "gambler", "groupcombo", "keys", "laststats", "legacy", "maps", "mercenary", "objectives", "pets", "puzzles", "specs", "stash", "strongbox", "tavern", "trinkets", "waygates", "roulette", "autoaim", "summons", "valuables", "wavemode", "weapons", "weaponswap", "goldworth", "mmhmm", "orbwarn", "mapicons", "petrooms", "affixes", "attrclick", "partyexit", "salvage", "freeskills", "impacttips", "gamelab-impacttips"],
+  "timeout": 180,
+  "steps": [
+    {"do": "log_has", "pattern": "\\[HWP:impacttips\\] ready", "timeout": 20},
+    {"do": "gl", "verb": "state", "expect": {"phase": "town", "player.class": "wizard", "player.dead": false}},
+    {"do": "console", "line": "hwp impactfamily", "expect": "impactfamily PASS"},
+    {"do": "log_clean"}
+  ]
+}
