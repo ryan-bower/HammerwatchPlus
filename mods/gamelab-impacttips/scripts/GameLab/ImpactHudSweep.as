@@ -81,6 +81,10 @@ namespace GameLabImpactHudSweep
 				if (overlay !is null) break;
 			}
 			string text = overlay is null ? "" : GameLabImpactTips::TooltipText(overlay.m_tip);
+			// Live values (cooldown remaining) change between the command and the hover:
+			// compare against the text as it reads now, like the overlay's own refresh.
+			string expected = HWP::ImpactTips::SkillText(skill, record);
+			if (!expected.isEmpty()) hitText = expected;
 			bool match = !text.isEmpty() && ((!hitText.isEmpty() && text.findFirst(hitText) >= 0)
 				|| (!HWP::ItemInsights::g_detailsHint.isEmpty() && text.findFirst(HWP::ItemInsights::g_detailsHint) >= 0));
 			bool active = gm.m_windowManager.GetCurrentWindow() is null && component.IsVisible() && target.m_visible
@@ -96,7 +100,13 @@ namespace GameLabImpactHudSweep
 					print("[impacthud] hover PASS target=" + requested + " widget=" + target.m_id + " skill=" + skill.m_id + " item=" + itemId + " rank=" + rank + " route=overlay classification=" + classification + " covered=" + covered + " state=true");
 				}
 			}
-			if (remaining <= 0 && !reported) print("[impacthud] TIMEOUT target=" + requested + " active=" + active + " match=" + match + " state=" + StateUnchanged());
+			if (remaining <= 0 && !reported)
+			{
+				print("[impacthud] TIMEOUT target=" + requested + " active=" + active + " match=" + match + " state=" + StateUnchanged()
+					+ " overlay=" + (overlay !is null) + " hovered=" + (overlay !is null && overlay.m_hovered is skill) + " tip=" + (overlay !is null && overlay.m_tip !is null));
+				print("[impacthud:text] actual=" + text.substr(0, 400).replace("\n", " | "));
+				print("[impacthud:text] expected=" + hitText.substr(0, 400).replace("\n", " | "));
+			}
 			gm.m_currInput.MousePos = point;
 			for (uint i = 0; i < gm.m_mice.length(); i++) if (gm.m_mice[i].m_inputGame !is null) gm.m_mice[i].m_inputGame.MousePos = point;
 		}

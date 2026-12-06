@@ -1046,6 +1046,8 @@ namespace Modules
 			GameLabImpactStashChecks::Init();
 			GameLabImpactWeaponMenuChecks::Init();
 			GameLabImpactSpiritWolvesChecks::Init();
+			GameLabImpactHudSweep::Init();
+			GameLabImpactSecondarySkill::Init();
 			HWP::Commands::Register("impactcheck", ": native pagination test", HWP::Commands::Handler(GameLabImpactTips::Check));
 			HWP::Commands::Register("impactstress", ": synthetic paged inspector", HWP::Commands::Handler(GameLabImpactTips::OpenStress));
 			HWP::Commands::Register("impactcounter", ": seed and compare a mission counter", HWP::Commands::Handler(GameLabImpactTips::SeedCounter));
