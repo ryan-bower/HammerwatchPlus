@@ -5,6 +5,7 @@
 	<string name="hwp.pets.shop.train">Train your pet</string>
 	<string name="hwp.pets.inv_level">pet lvl %lvl% (%pct%%)</string>
 	<string name="hwp.pets.inv_level_max">pet lvl %lvl% (max)</string>
+	<string name="hwp.pets.inv_level_short">pet lvl %lvl%</string>
 	<string name="hwp.pets.none">You have no pet.</string>
 	<string name="hwp.pets.none_hint">Buy one from the Pet Shop keeper (or the Cat Trainer in the Hunter's Lodge) and come back.</string>
 	<string name="hwp.pets.state">%name% - level %lvl% / %max%</string>
@@ -152,6 +153,7 @@
 	<string name="hwp.pets.dye.removed">The dye washes out.</string>
 	<string name="hwp.pets.dye.done">\c00ff00Dyed\d: %dye%</string>
 	<string name="hwp.pets.hoh1">the HoH1 pets are not in the Pet Shop</string>
+	<string name="hwp.pets.hoh1_away">%who%'s HoH1 pet %pet% is put away. Why: %why%.</string>
 	<!-- pet courier (Courier.as) -->
 	<string name="hwp.pets.courier.send">Send home</string>
 	<string name="hwp.pets.courier.key">Send home with pet key</string>

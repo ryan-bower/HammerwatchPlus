@@ -143,7 +143,7 @@ reinitializing or cleaning up the native tooltip's existing blocks.
   collection failures and is not reported green.
 
 Source epoch and failed attempts are recorded in the
-[audit follow-up](../../anti-slop/follow-up-001-2026-11-12.md). Save admission is
+[audit follow-up](../../docs/qa/impacttips-audits/follow-up-001-2026-11-12.md). Save admission is
 restored through a private home-volume mapping and verified fixed-drive anchors,
 not ignored directory reparses. No installed mod was updated. Broader acceptance
 below remains open; this is not blanket release approval.

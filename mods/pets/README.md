@@ -14,6 +14,10 @@ Watcher in their own Update.
   every vanilla and imported pet gets the wait watcher, the owner's pickup
   toggles, the Fetch passives, the skill runner and XP per pickup. Pets are not
   netsynced: like vanilla, only the owner's copy picks up or acts.
+- **HoH1 pets in co-op.** They are in the shop and out only while HoH1 content plays in the
+  lobby (`HWP::HoH1::Enabled`: `hoh1.content` on, every player with the host's import, see
+  the campaign README). Otherwise an equipped one is put away (`pets.hoh1_pet`) and comes back
+  when it plays again; everyone gets a red chat line naming the pet and why.
 - **HoH1 pets.** `python tools/hoh1/import_hoh1.py pets` reads the player's own HoH1
   install and writes (gitignored) `players/pets/hwp/*.unit|.png`,
   `gui/hwp/icons_pets_hoh1.png` and `tweak/hwp/pets_hoh1.sval` (22 `PetDef`s,
@@ -40,7 +44,10 @@ Watcher in their own Update.
   each frame the module finds the open `PlayerMenu` whose current tab is the
   character tab, clones its `player-level` text once as `hwp-pet-level` into the
   same row (its tooltip button hidden) and keeps text and offset current; hidden
-  without a pet. `gl menu character - hwp-pet-level` reads it (the tab has its own
+  without a pet. The clone's shared `BitmapString` is dropped before its first
+  `SetText` (otherwise it blanked the character's level, issue #79). If the line
+  would run into the player name it shortens to `pet lvl N`, and hides if even
+  that doesn't fit. `gl menu character - hwp-pet-level` reads it (the tab has its own
   widget tree; `gl wtext` sees only the window's).
 - **Skills** (ranks 1-5, family 1-3): Hazard Clearer (vines), Smash
   (breakables), Stun (normal enemies only; stun_minor/stun/stun_greater),

@@ -12,6 +12,7 @@
     "scripts/GUI/CompareItemTooltip.as",
     "scripts/GUI/Widgets/StashItemWidget.as",
     "scripts/GUI/PlayerMenu/Modifications.as",
+    "scripts/ShopContent/ShadyTrader.as",
     "system/messages.net",
     "tweak/missions/themes_forest.sval",
     "tweak/missions/themes_heaven.inc",
@@ -19,5 +20,8 @@
     "tweak/missions/themes_keep.sval",
     "tweak/missions/themes_prison.sval"
   ],
-  "exclude": []
+  "exclude": [],
+  "local": [
+    "hoh1/"
+  ]
 }

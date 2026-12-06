@@ -45,10 +45,10 @@ assign an unsupported universal item score.
 Implementation and native acceptance checklist: [module README](../../mods/impacttips/README.md).
 Scoped native compilation, hover and inspector checks now pass, including the
 reported Sorcerer Elemental Orb and Frost Nova cases. See
-[audit 003](../../anti-slop/audit-003-2026-11-13.md) for exact runs and the failed
+[audit 003](../qa/impacttips-audits/audit-003-2026-11-13.md) for exact runs and the failed
 broader all-mod smoke. This is not validation of every skill or viewport.
 
-The user approved all four findings in the [after-implementation audit](../../anti-slop/audit-001-2026-11-12.md).
-The [follow-up](../../anti-slop/follow-up-001-2026-11-12.md) distinguishes the
+The user approved all four findings in the [after-implementation audit](../qa/impacttips-audits/audit-001-2026-11-12.md).
+The [follow-up](../qa/impacttips-audits/follow-up-001-2026-11-12.md) distinguishes the
 implemented changes from native acceptance that remains blocked. No visual or
 release approval is implied.
