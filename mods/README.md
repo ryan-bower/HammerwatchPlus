@@ -72,6 +72,7 @@ Each module's full spec and test checklist is in its own `README.md`.
 | `orbreroll` | Orb rerolls are per orb, not per run: every orb you pick up can be rerolled as often as your rerolls allow, and the shadow curse cost starts over on each orb. The trinket picker keeps the run's pool. |
 | `deathrecap` | Who killed you: the top damage sources of the last 10 s, on screen and in chat. After a boss fight, a recap of everyone's damage by skill and damage taken (one per fight, however many boss units it has). |
 | `bufftips` | Hover a buff icon to see what it does and how many seconds it has left. Class buffs the game leaves off the buff bar, like War Cry, get an icon. |
+| `impacttips` | Skill tooltips (HUD, trainer, item skills) show the calculated non-critical hit before defenses, the live cooldown and damage credited this run. Item tooltips show attack/spell power and damage-bonus changes. Plus > Inspect impact opens a paged, controller-friendly view. |
 | `chatlinks` | Link an item in chat with a right-click or its "Link in chat" hint; the links show above the chat, hover one for the item's tooltip; `hwp link` links an equipped item. |
 | `colors` | Colour-blind and high-contrast tints for enemy and friendly projectiles, with a ring in the team's colour around each (player menu > Plus tab), and each player in their own colour on the minimap and the overlay map, with names for players far away. |
 | `goldworth` | Gold on the floor shows what it is worth: 15 coin and pile looks, from a bronze coin to a big pile of gold. |

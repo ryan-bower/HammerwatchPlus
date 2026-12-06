@@ -40,6 +40,7 @@ ALL_FILE = "HammerwatchPlus-All"
 # one short line per module for its Workshop page: what a player gets, nothing else
 TERSE = {
     "bufftips": "hover a buff to see what it does and how long it has left.",
+    "impacttips": "skill and item tooltips show calculated hit damage, cooldowns and damage dealt this run, so you can judge an upgrade.",
     "chatlinks": "linked items stay in chat with their slot and item level.",
     "stash": "a Sort button on the town stash.",
     "deathrecap": "what killed you, and everyone's damage after each boss.",

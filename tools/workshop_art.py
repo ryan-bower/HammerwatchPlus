@@ -88,6 +88,7 @@ EXIT_GUARD = mc("players/shared/units/mercenary_pikeman.tif", 113, 13, 14, 21,
 SYMBOLS = {
     # Quality of Life
     "bufftips": [cell("gui", 11, 0)],
+    "impacttips": [px("gui/icons_lang.png", 136, 31, 13, 13)],  # the attack power stat icon (icons.inc icon-attack-power)
     "chatlinks": [cell("special", 9, 0)],
     "stash": [px("gui/icons.png", 13, 128, 13, 13)],
     "deathrecap": [px("gui/icons.png", 93, 77, 11, 11)],
@@ -694,7 +695,7 @@ def prereq(pids) -> str:
     return ", ".join(f"{card}: {dlc} DLC" for dlc, _, card in (workshop.DLC[p] for p in pids if p in workshop.DLC))
 # the All pack's cover: a short name and what the package is, in a few words
 SHORT = {
-    "qol": ("Quality of Life", "21 helpers"), "coop": ("Co-op Play", "5 party features"),
+    "qol": ("Quality of Life", "22 helpers"), "coop": ("Co-op Play", "5 party features"),
     "interface": ("Interface", "raid-style party frames"),
     "autoaim": ("Auto Aim", "aim assist"), "firearms": ("Firearms", "a new class"),
     "specs": ("4th Specs", "8 new specializations"),
