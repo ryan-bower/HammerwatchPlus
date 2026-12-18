@@ -58,8 +58,8 @@
 	<string name="hwp.trinkets.greater_sphere_of_regen.desc">While in Combo: +%hp%% Health Regeneration and +%mp%% Mana Regeneration</string>
 	<string name="hwp.trinkets.guardian_figurine.name">Guardian Figurine</string>
 	<string name="hwp.trinkets.guardian_figurine.desc">When hit below 66% health, a skeletal guardian rises to fight by your side. %cd% second cooldown.</string>
-	<string name="hwp.trinkets.judgement.name">Judgement</string>
-	<string name="hwp.trinkets.judgement.desc">Adds %add% Physical damage to Weapons.\nEvery 7th weapon hit also deals %num%% of the enemy's current health as Pure damage.</string>
+	<string name="hwp.trinkets.judgement.name">Culling Strike</string>
+	<string name="hwp.trinkets.judgement.desc">Adds %add% Physical damage to Weapons.\nA weapon hit that leaves an enemy below %num%% health kills it instantly.</string>
 	<string name="hwp.trinkets.seal_of_rage.name">Seal of Rage</string>
 	<string name="hwp.trinkets.seal_of_rage.desc">Up to +%num%% Weapon Speed the lower your health is</string>
 	<string name="hwp.trinkets.spreading_corruption.name">Spreading Corruption</string>

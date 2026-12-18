@@ -11,6 +11,8 @@
 // - HWPTrinketComboKills (Sphere of Warriors) and HWPTrinketMissingHealthSpeed (Seal of Rage,
 //   Seals of Torment): stat modifiers. Player.Update rebuilds stats every frame, so the
 //   missing-health one follows health as it changes.
+// - HWPTrinketCull (Culling Strike, id hwp_judgement): the execute effect its weapon-hit
+//   trigger fires.
 // - HWPTrinketShopContent: the dungeon trinket shop (module.json class_swaps) with
 //   Fancy Plume's extra stock and purchase and Trader's Coin's discount.
 // - Key Ring is read by the keys mod (HWPGiveKey), by its custom stat name.
@@ -403,6 +405,49 @@ namespace HWP
 				+ (rec is null ? "" : "; shop price x" + ShopPriceMul(rec) + ", stock +" + StatOf(rec, STAT_SHOP_STOCK)
 					+ ", buys +" + StatOf(rec, STAT_SHOP_BUYS) + ", key ring " + StatOf(rec, "hwp-key-ring") + "%"));
 		}
+	}
+}
+
+// Culling Strike (id hwp_judgement): a weapon hit that leaves an enemy below "threshold" of
+// its maximum health kills it outright. The rest of its health goes as unevadable pure damage
+// credited to the wearer, so kill procs and loot attribution behave as for any kill. DoT is
+// set so the killing blow raises no "hit" trigger of its own. FilterHuskDamage keeps the
+// authority rule HPBasedDamage and HoH1Decimate follow, so co-op applies it once.
+class HWPTrinketCull : IEffect
+{
+	float m_threshold;
+	uint m_weaponInfo;
+
+	HWPTrinketCull(UnitPtr unit, SValue& params)
+	{
+		m_threshold = GetParamFloat(unit, params, "threshold", false, 0.1f);
+	}
+
+	CanEvade IsEvadable(Actor@ attacker) { return CanEvade::Unevadable; }
+	void SetWeaponInformation(uint weapon) { m_weaponInfo = weapon; }
+
+	bool Apply(Actor@ owner, UnitPtr target, vec2 pos, vec2 dir, float intensity, bool husk)
+	{
+		if (!CanApply(owner, target, pos, dir, intensity) || !FilterHuskDamage(owner, target, husk))
+			return false;
+
+		auto actor = cast<Actor>(target.GetScriptBehavior());
+		float hp = actor.GetHealth();
+		if (hp <= 0 || hp >= m_threshold)
+			return false;
+
+		auto di = DamageInfo(owner, m_weaponInfo);
+		di.PureDamage = uint32(ceil(hp * float(actor.GetMaxHp()))) + 1;
+		di.CanKill = true;
+		di.TrueStrike = true;
+		di.DoT = true;
+		actor.Damage(di, pos, dir);
+		return true;
+	}
+
+	bool CanApply(Actor@ owner, UnitPtr target, vec2 pos, vec2 dir, float intensity) override
+	{
+		return target.IsValid() && intensity > 0 && cast<Actor>(target.GetScriptBehavior()) !is null;
 	}
 }
 

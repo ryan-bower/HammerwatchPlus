@@ -937,7 +937,7 @@
 			<i>100</i>
 			<vec4>144 112 16 16</vec4>
 		</a>
-		<string name="desc">.hwp.trinkets.judgement.desc?add=12&num=2.5</string>
+		<string name="desc">.hwp.trinkets.judgement.desc?add=12&num=10</string>
 		<array name="modifiers">
 			<dict>
 				<string name="class">Modifiers::DamageAdd</string>
@@ -950,17 +950,15 @@
 				</array>
 				<string name="trigger">hit</string>
 				<bool name="target-self">false</bool>
-				<int name="counter">7</int>
 				<array name="effects">
 					<dict>
-						<string name="class">HPBasedDamage</string>
-						<float name="pure">0.025</float>
-						<bool name="curr-hp">true</bool>
+						<string name="class">HWPTrinketCull</string>
+						<float name="threshold">0.1</float>
 					</dict>
 				</array>
 			</dict>
 		</array>
-		<string name="attune-desc">.hwp.trinkets.judgement.desc?add=24&num=5</string>
+		<string name="attune-desc">.hwp.trinkets.judgement.desc?add=24&num=20</string>
 		<array name="attune-modifiers">
 			<dict>
 				<string name="class">Modifiers::DamageAdd</string>
@@ -973,12 +971,10 @@
 				</array>
 				<string name="trigger">hit</string>
 				<bool name="target-self">false</bool>
-				<int name="counter">7</int>
 				<array name="effects">
 					<dict>
-						<string name="class">HPBasedDamage</string>
-						<float name="pure">0.05</float>
-						<bool name="curr-hp">true</bool>
+						<string name="class">HWPTrinketCull</string>
+						<float name="threshold">0.2</float>
 					</dict>
 				</array>
 			</dict>

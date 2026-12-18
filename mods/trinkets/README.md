@@ -131,7 +131,7 @@ of Deflection's), which is what the Workshop build shows. The log says `HoH1 ico
 | Golden Lamp | rare | picking up mana summons a Nimbus that zaps enemies for 8 s (8 s cooldown) | 4 s, 2 at once |
 | Greater Sphere of Regeneration | rare | +50% health and +75% mana regen in Combo | +100%, +150% |
 | Guardian Figurine | rare | hurt below 2/3 health: a guardian appears (12 s cooldown; shares Necromantic Focus's limit of 1) | 8 s |
-| Judgement | rare | +12 physical weapon damage; every 7th hit deals 2.5% of the enemy's current health | +24, 5% |
+| Culling Strike (id `hwp_judgement`, was Judgement) | rare | +12 physical weapon damage; a weapon hit that leaves an enemy below 10% health kills it | +24, 20% |
 | Seal of Rage | rare | up to +50% attack speed the lower your health | +100% |
 | Spreading Corruption | rare | weapon hits corrupt (+30% damage taken, 2.5 s); a corrupted enemy's death corrupts another | +60% |
 | Talisman of Conflagration | rare | a kill: 25% chance of a 40 fire explosion | 50% |
